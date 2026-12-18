@@ -1,0 +1,9 @@
+{
+  "name": "JYO TUNE",
+  "short_name": "JYO TUNE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b12",
+  "theme_color": "#090b12",
+  "icons": []
+}
