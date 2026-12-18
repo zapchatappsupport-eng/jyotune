@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Jyo Tune</title>
 <style>
@@ -194,6 +194,12 @@ body.s .sbub .up{opacity:1;transform:none;stroke:var(--ac)}
 .country-select-flag{font-size:34px;line-height:1;filter:drop-shadow(0 5px 9px rgba(0,0,0,.2))}.country-select-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.country-select-copy small,.country-modal-head small{font-size:10px;letter-spacing:1.35px;color:var(--mu);font-weight:800}.country-select-copy b{font-size:19px}.country-select-change{font-size:13px;color:#ff876d;font-weight:700}.country-note{font-size:12px;color:var(--mu);margin:13px 4px}
 .country-modal{position:absolute;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px}.country-modal.on{display:flex}.country-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(9px)}.country-modal-panel{position:relative;width:100%;max-width:430px;max-height:min(76vh,650px);display:flex;flex-direction:column;padding:20px 17px 16px;border:1px solid rgba(255,255,255,.14);border-radius:25px;background:linear-gradient(155deg,#252130,#14131b 68%);box-shadow:0 28px 90px rgba(0,0,0,.55);animation:countryPop .22s ease-out both}@keyframes countryPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}.country-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.country-modal-head h2{font-size:23px;margin:4px 0 0}.country-modal-x{width:35px;height:35px;border:1px solid var(--cd);border-radius:50%;background:var(--cd);color:var(--tx);font-size:24px;line-height:1}.country-modal .country-search{flex:none;margin:0 0 14px;height:48px;border-radius:14px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}.country-popular-label{font-size:10px;letter-spacing:1.2px;color:var(--mu);font-weight:800;margin:0 2px 9px}.country-list{display:flex;flex-direction:column;gap:7px;overflow:auto;min-height:0;padding:0 2px 3px;scrollbar-width:thin}.country-option{width:100%;min-height:54px;flex:none;border-radius:13px;padding:10px 12px;font-size:14px;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.07)}.country-option .flag{font-size:25px;width:32px;text-align:center}.country-option.on{border-color:var(--ac);background:rgba(255,90,54,.14)}.country-option:active{transform:scale(.985)}
 @media(max-width:380px){.country-modal{padding:12px}.country-modal-panel{max-height:80vh;padding:17px 13px}}
+
+
+/* Premium language selection */
+#languageStep{gap:0}#languageStep .obtitle{font-size:30px;line-height:1.12;margin:5px 0 9px;letter-spacing:-1px}#languageStep .obdesc{font-size:13px;line-height:1.55;margin-bottom:20px;max-width:330px}#languageStep .language-list{display:grid;grid-template-columns:1fr 1fr;gap:11px;overflow:auto;align-content:start;padding:3px 2px 18px;scrollbar-width:none}#languageStep .language-option{position:relative;justify-content:flex-start;gap:10px;min-height:68px;padding:13px 12px;border-radius:17px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));font-size:14px;font-weight:650;box-shadow:0 7px 20px rgba(0,0,0,.12);transition:transform .18s,border-color .18s,background .18s}#languageStep .language-option:before{content:"文";display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:rgba(255,255,255,.075);color:#ff9278;font-size:17px;font-weight:800}#languageStep .language-option .check{margin-left:auto;width:21px;height:21px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.22);font-size:12px;opacity:1;color:transparent}#languageStep .language-option.on{border-color:#ff7659;background:linear-gradient(135deg,rgba(255,90,54,.24),rgba(255,255,255,.06));box-shadow:0 0 0 1px rgba(255,90,54,.15),0 10px 25px rgba(255,90,54,.10)}#languageStep .language-option.on:before{background:rgba(255,90,54,.2)}#languageStep .language-option.on .check{background:#ff6545;border-color:#ff6545;color:white}#languageStep .language-option:active{transform:scale(.975)}@media(max-width:380px){#languageStep .language-list{grid-template-columns:1fr 1fr;gap:8px}#languageStep .language-option{min-height:62px;padding:10px 9px;font-size:13px}}
+/* Prevent page zoom and text copying/selection */
+html,body,#app,.onboard,.now-playing,.scroll{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}input,textarea{user-select:text;-webkit-user-select:text}img{-webkit-user-drag:none;user-drag:none}
 
 </style>
 </head>
@@ -459,7 +465,17 @@ function init(){
  if(profile.country&&profile.language)renderHome();
  requestAnimationFrame(()=>{moveCap(0,false);applyGlass()});
 }
-init();const ro=new ResizeObserver(()=>{moveCap(capI,false);applyGlass()});$$('.glass').forEach(g=>ro.observe(g));addEventListener('resize',()=>{moveCap(capI,false);applyGlass()});
+init();
+/* Best-effort browser zoom and copy prevention */
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(['+','=','-','0'].includes(e.key)))e.preventDefault()});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+const ro=new ResizeObserver(()=>{moveCap(capI,false);applyGlass()});$$('.glass').forEach(g=>ro.observe(g));addEventListener('resize',()=>{moveCap(capI,false);applyGlass()});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 </script>
 </body>
