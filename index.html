@@ -186,7 +186,7 @@ body.s .sbub .up{opacity:1;transform:none;stroke:var(--ac)}
 .np-progress{width:100%;accent-color:var(--ac);height:5px;margin:8px 0 2px}.np-times{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}
 .np-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0}.np-control{background:transparent;font-size:23px}
 .np-control.active{color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}.np-control.main{width:64px;height:64px;background:#fff;color:#111;font-size:28px}
-.np-bottom{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:13px;margin-top:auto;padding-top:12px}#mini{cursor:pointer}
+.np-bottom{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:13px;margin-top:auto;padding-top:12px}#mini{cursor:pointer}.np-queue-list{display:none;max-height:190px;overflow:auto;margin-top:12px;border-radius:16px;background:var(--cd);padding:8px}.np-queue-list.on{display:block}.np-queue-item{display:flex;gap:10px;align-items:center;padding:10px;border:0;background:transparent;color:var(--tx);width:100%;text-align:left;border-radius:10px}.np-queue-item.current{background:color-mix(in srgb,var(--ac) 18%,transparent)}.np-queue-item span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.np-queue-item small{display:block;color:var(--mu)}
 
 </style>
 </head>
@@ -234,7 +234,7 @@ body.s .sbub .up{opacity:1;transform:none;stroke:var(--ac)}
   </div>
  </div>
 
- <div class="now-playing" id="nowPlaying" aria-label="Now playing screen"><div class="np-top"><button id="npClose" aria-label="Close player">⌄</button><span class="np-label">NOW PLAYING</span><button id="npQueue" aria-label="Queue">☷</button></div><div class="np-art-wrap"><img class="np-art" id="npArt" alt="Album artwork"></div><div class="np-info"><b id="npTitle">Choose a song</b><span id="npArtist">JYO TUNE</span></div><input class="np-progress" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek song"><div class="np-times"><span id="npCurrent">0:00</span><span id="npDuration">0:00</span></div><div class="np-controls"><button class="np-control" id="npRepeat" aria-label="Repeat">↻</button><button class="np-control" id="npPrev" aria-label="Previous">⏮</button><button class="np-control main" id="npPlay" aria-label="Play or pause">▶</button><button class="np-control" id="npNext" aria-label="Next">⏭</button><button class="np-control" id="npShuffle" aria-label="Shuffle">⤨</button></div><div class="np-bottom"><span id="npSource">Music source</span><span>JYO TUNE</span></div></div>
+ <div class="now-playing" id="nowPlaying" aria-label="Now playing screen"><div class="np-top"><button id="npClose" aria-label="Close player">⌄</button><span class="np-label">NOW PLAYING</span><button id="npQueue" aria-label="Queue">☷</button></div><div class="np-art-wrap"><img class="np-art" id="npArt" alt="Album artwork"></div><div class="np-info"><b id="npTitle">Choose a song</b><span id="npArtist">JYO TUNE</span></div><input class="np-progress" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek song"><div class="np-times"><span id="npCurrent">0:00</span><span id="npDuration">0:00</span></div><div class="np-controls"><button class="np-control" id="npRepeat" aria-label="Repeat">↻</button><button class="np-control" id="npPrev" aria-label="Previous">⏮</button><button class="np-control main" id="npPlay" aria-label="Play or pause">▶</button><button class="np-control" id="npNext" aria-label="Next">⏭</button><button class="np-control" id="npShuffle" aria-label="Shuffle">⤨</button></div><div class="np-queue-list" id="npQueueList"></div><div class="np-bottom"><span id="npSource">Music source</span><span>JYO TUNE</span></div></div>
  <div class="sheet" id="sheet">
   <div class="sh-top" id="shtop"><button class="back" id="back" aria-label="Back">&#8249;</button><h1 id="sht"></h1><p id="shd"></p><button class="pall" id="pall">&#9654; Play all</button></div>
   <div id="sl" style="margin-top:10px"></div>
@@ -368,6 +368,7 @@ document.addEventListener('click',e=>{
  const sug=e.target.closest('[data-suggest]');if(sug){$('#q').value=sug.dataset.suggest;onType();return}
  const searchChip=e.target.closest('[data-search]');if(searchChip){openSearch();$('#q').value=searchChip.dataset.search;onType();return}
  const art=e.target.closest('[data-artist]');if(art){openArtist(art.dataset.artist);return}
+ const queued=e.target.closest('[data-qindex]');if(queued){const idx=Number(queued.dataset.qindex);if(queue[idx]){queueIndex=idx;playTrack(queue[idx],null);$('#npQueueList').classList.remove('on')}return}
  const track=e.target.closest('[data-track]');if(track){const t=trackStore.get(track.dataset.track);if(t){const list=tracks.some(x=>x.id===t.id)?tracks:homeTracks;playTrack(t,list)}return}
 });
 let activeTrack=null,queue=[],queueIndex=-1,repeatMode=0,shuffleMode=false;
