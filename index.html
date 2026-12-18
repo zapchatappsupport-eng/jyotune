@@ -350,12 +350,22 @@ async function internetArchive(q){
  }catch(e){return []}
 }
 async function searchTracks(q){
- // Only list tracks with a direct full-length stream. Preview-only catalogue entries are excluded.
- const results=await Promise.allSettled([audius(q),internetArchive(q)]),out=[];
- results.forEach(x=>{if(x.status==='fulfilled')out.push(...x.value)});
- const playable=out.filter(t=>typeof t.stream==='string'&&/^https:\/\//i.test(t.stream));
+ // Keep the broad catalogue visible. Prefer a matching full stream when one exists;
+ // never play a 30-second preview as if it were a full song.
+ const results=await Promise.allSettled([itunes(q),audius(q),internetArchive(q)]),all=[];
+ results.forEach(x=>{if(x.status==='fulfilled')all.push(...x.value)});
+ const key=t=>(t.title+'|'+t.artist).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const full=new Map();
+ for(const t of all){if(t.stream&&/^https:\/\//i.test(t.stream)){const k=key(t);if(!full.has(k))full.set(k,t)}}
  const best=new Map();
- for(const t of playable){const k=(t.title+'|'+t.artist).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(!best.has(k))best.set(k,t)}
+ for(const t of all){
+  const k=key(t),match=full.get(k);
+  if(!best.has(k)){
+   best.set(k,match?{...t,stream:match.stream,duration:match.duration||t.duration,fullSource:match.source}:t);
+  }else if(!best.get(k).stream&&match){
+   best.set(k,{...best.get(k),stream:match.stream,duration:match.duration||best.get(k).duration,fullSource:match.source});
+  }
+ }
  return [...best.values()];
 }
 function artwork(t){return t?.art||'https://placehold.co/600x600/242039/ffffff?text=JYO+TUNE'}
