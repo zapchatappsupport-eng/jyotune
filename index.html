@@ -300,7 +300,9 @@ function renderHome(){
  $('#ta').innerHTML='<div class="empty">Discovering artists…</div>';
  $('#tr').innerHTML='<div class="empty">Loading trending tracks…</div>';
  searchTracks(q).then(items=>{
-  homeTracks=items;$('#mf').innerHTML=items.slice(0,10).map((t,i)=>`<div class="pl" data-artist="${esc(t.artist)}"><div class="pc" style="background-image:url('${esc(artwork(t))}');background-size:cover;background-position:center"><span>${esc(t.title)}</span></div><small>${esc(t.artist)}</small></div>`).join('')||'<div class="empty">No recommendations available right now.</div>';
+  homeTracks=items;
+  $('#hero').innerHTML=items.slice(0,3).map((t,i)=>`<div class="hc" data-artist="${esc(t.artist)}" style="background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.08)),url('${esc(artwork(t))}') center/cover"><small>FEATURED ARTIST</small><b>${esc(t.artist)}</b><span>Explore songs</span></div>`).join('')||'<div class="empty">Featured music will appear here.</div>';
+  $('#mf').innerHTML=items.slice(0,10).map((t,i)=>`<div class="pl" data-artist="${esc(t.artist)}"><div class="pc" style="background-image:url('${esc(artwork(t))}');background-size:cover;background-position:center"><span>${esc(t.title)}</span></div><small>${esc(t.artist)}</small></div>`).join('')||'<div class="empty">No recommendations available right now.</div>';
   renderRows(items.slice(0,8),$('#tr'));
   const names=[...new Set(items.map(t=>t.artist))].slice(0,12);renderArtistChips(names,items);
   renderArtists(names,items);
@@ -342,7 +344,7 @@ document.addEventListener('click',e=>{
 function updateMediaSession(){
  if(!('mediaSession'in navigator)||!activeTrack)return;
  try{navigator.mediaSession.metadata=new MediaMetadata({title:activeTrack.title,artist:activeTrack.artist,album:activeTrack.source,artwork:[{src:artwork(activeTrack),sizes:'512x512',type:'image/jpeg'}]});navigator.mediaSession.playbackState=playing?'playing':'paused';
- ['play','pause','previoustrack','nexttrack','seekto'].forEach(action=>{try{navigator.mediaSession.setActionHandler(action,action==='play'?()=>resume():action==='pause'?()=>pause():action==='seekto'?d=>{if(audio.duration&&d.seekTime!=null)audio.currentTime=d.seekTime}:()=>{})}catch(e){}});
+ ['play','pause','seekto'].forEach(action=>{try{navigator.mediaSession.setActionHandler(action,action==='play'?()=>resume():action==='pause'?()=>pause():d=>{if(audio.duration&&d.seekTime!=null)audio.currentTime=d.seekTime})}catch(e){}});
  }catch(e){}
 }
 let activeTrack=null;
