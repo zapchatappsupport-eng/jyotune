@@ -271,9 +271,16 @@ let tracks=[],homeTracks=[],artistNames=[],cur=-1,playing=false,tab='home',tabs=
 const colours=['#ff5a36','#7a1fa2','#2b6cb0','#0f9b8e','#e5384f','#6c5ce7','#ff6b9d','#22a06b','#d63384','#3b82f6'];
 function normalize(t){return {...t,id:String(t.id),title:t.title||'Unknown track',artist:t.artist||'Unknown artist',art:t.art||'',preview:t.preview||'',stream:t.stream||'',url:t.url||'',source:t.source||'Music',duration:t.duration||0}}
 async function itunes(q){
- const u='https://itunes.apple.com/search?'+new URLSearchParams({term:q,media:'music',entity:'song',limit:'35',country:(profile.country||'US').toLowerCase()});
- const r=await fetch(u);if(!r.ok)throw Error('Apple search unavailable');const j=await r.json();
- return (j.results||[]).map(x=>normalize({id:'it-'+x.trackId,title:x.trackName,artist:x.artistName,art:x.artworkUrl100?.replace('100x100','600x600'),preview:x.previewUrl,url:x.trackViewUrl,source:'Apple Music',duration:(x.trackTimeMillis||0)/1000}));
+ const countries=[(profile.country||'US').toUpperCase(),'US'].filter((v,i,a)=>a.indexOf(v)===i);
+ for(const country of countries){
+  try{
+   const u='https://itunes.apple.com/search?'+new URLSearchParams({term:q,media:'music',entity:'song',limit:'50',country});
+   const r=await fetch(u,{mode:'cors',cache:'no-store'});if(!r.ok)continue;const j=await r.json();
+   const items=(j.results||[]).map(x=>normalize({id:'it-'+x.trackId,title:x.trackName,artist:x.artistName,art:(x.artworkUrl100||x.artworkUrl60||x.artworkUrl30||'').replace(/\\d+x\\d+bb/, '600x600bb'),preview:x.previewUrl,url:x.trackViewUrl,source:'Apple Music',duration:(x.trackTimeMillis||0)/1000}));
+   if(items.length)return items;
+  }catch(e){}
+ }
+ return [];
 }
 async function audius(q){
  const u='https://api.audius.co/v1/tracks/search?'+new URLSearchParams({query:q,app_name:'JYOTUNE'});
@@ -285,8 +292,12 @@ async function searchTracks(q){
  results.forEach(x=>{if(x.status==='fulfilled')out.push(...x.value)});
  const seen=new Set();return out.filter(t=>{const k=(t.title+'|'+t.artist).toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
 }
-function artwork(t){return t.art||'https://placehold.co/500x500/242039/fff?text=JYO+TUNE'}
-function row(t,index,number){return `<div class="row ${cur>=0&&tracks[cur]?.id===t.id?'cur':''}" data-track="${esc(t.id)}" style="--d:${Math.min(index*35,350)}ms">${number?`<div class="n">${number}</div>`:''}<img class="cv" src="${esc(artwork(t))}" alt="" onerror="this.src='https://placehold.co/500x500/242039/fff?text=JYO+TUNE'" style="object-fit:cover"><div class="in"><b>${esc(t.title)}</b><small>${esc(t.artist)} · ${esc(t.source)}</small></div><span style="color:var(--mu);font-size:18px">›</span></div>`}
+function artwork(t){return t?.art||'https://placehold.co/600x600/242039/ffffff?text=JYO+TUNE'}
+function imageTag(url,cls=''){
+ const safe=esc(url||artwork({}));
+ return '<img class="'+cls+'" src="'+safe+'" alt="Album artwork" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'https://placehold.co/600x600/242039/ffffff?text=JYO+TUNE\'">';
+}
+function row(t,index,number){return `<div class="row ${cur>=0&&tracks[cur]?.id===t.id?'cur':''}" data-track="${esc(t.id)}" style="--d:${Math.min(index*35,350)}ms">${number?`<div class="n">${number}</div>`:''}<img class="cv" src="${esc(artwork(t))}" alt="${esc(t.title+' album artwork')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='https://placehold.co/600x600/242039/ffffff?text=JYO+TUNE'" style="object-fit:cover;display:block"><div class="in"><b>${esc(t.title)}</b><small>${esc(t.artist)} · ${esc(t.source)}</small></div><span style="color:var(--mu);font-size:18px">›</span></div>`}
 function renderRows(items,el){el.innerHTML=items.length?items.map((t,i)=>row(t,i,i+1)).join(''):'<div class="empty">No tracks found. Try another search.</div>'}
 function renderHome(){
  const region=countryByCode(profile.country);$('#gr').textContent='Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening');
@@ -301,8 +312,8 @@ function renderHome(){
  $('#tr').innerHTML='<div class="empty">Loading trending tracks…</div>';
  searchTracks(q).then(items=>{
   homeTracks=items;
-  $('#hero').innerHTML=items.slice(0,3).map((t,i)=>`<div class="hc" data-artist="${esc(t.artist)}" style="background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.08)),url('${esc(artwork(t))}') center/cover"><small>FEATURED ARTIST</small><b>${esc(t.artist)}</b><span>Explore songs</span></div>`).join('')||'<div class="empty">Featured music will appear here.</div>';
-  $('#mf').innerHTML=items.slice(0,10).map((t,i)=>`<div class="pl" data-artist="${esc(t.artist)}"><div class="pc" style="background-image:url('${esc(artwork(t))}');background-size:cover;background-position:center"><span>${esc(t.title)}</span></div><small>${esc(t.artist)}</small></div>`).join('')||'<div class="empty">No recommendations available right now.</div>';
+  $('#hero').innerHTML=items.slice(0,5).map((t,i)=>`<div class="hc" data-artist="${esc(t.artist)}" style="background:linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,.12)),url('${esc(artwork(t))}') center/cover"><small>FEATURED ARTIST</small><b>${esc(t.artist)}</b><span>Explore songs</span></div>`).join('')||'<div class="empty">Featured music will appear here.</div>';
+  $('#mf').innerHTML=items.slice(0,12).map((t,i)=>`<div class="pl" data-artist="${esc(t.artist)}"><div class="pc" style="background-image:linear-gradient(0deg,rgba(0,0,0,.28),rgba(0,0,0,.02)),url('${esc(artwork(t))}');background-size:cover;background-position:center"><span>${esc(t.title)}</span></div><small>${esc(t.artist)}</small></div>`).join('')||'<div class="empty">No recommendations available right now.</div>';
   renderRows(items.slice(0,8),$('#tr'));
   const names=[...new Set(items.map(t=>t.artist))].slice(0,12);renderArtistChips(names,items);
   renderArtists(names,items);
@@ -310,10 +321,10 @@ function renderHome(){
  $('#regionLabel').textContent=(region?flag(region.code)+' '+region.name:'Not selected');
  $('#languageLabel').textContent=profile.language||'Not selected';
 }
-function renderArtistChips(names,items){$('#ta').innerHTML=names.map((name,i)=>{const t=items.find(x=>x.artist===name);return `<div class="ar" data-artist="${esc(name)}"><div class="cv" style="${grad(colours[i%10],colours[(i+3)%10])};overflow:hidden">${t?.art?`<img src="${esc(t.art)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(name[0])}</div><b>${esc(name.split(' ')[0])}</b></div>`}).join('')}
+function renderArtistChips(names,items){$('#ta').innerHTML=names.map((name,i)=>{const t=items.find(x=>x.artist===name&&x.art);return `<div class="ar" data-artist="${esc(name)}"><div class="cv" style="${grad(colours[i%10],colours[(i+3)%10])};overflow:hidden">${t?.art?`<img src="${esc(t.art)}" alt="${esc(name)} artwork" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(name[0])}</div><b>${esc(name.split(' ')[0])}</b></div>`}).join('')}
 function renderArtists(names=artistNames,items=homeTracks){
  artistNames=names.length?names:[...new Set(items.map(t=>t.artist))];
- $('#artists').innerHTML=artistNames.map((name,i)=>{const t=items.find(x=>x.artist===name);return `<div class="artist-card" data-artist="${esc(name)}"><div class="artist-avatar" style="${grad(colours[i%10],colours[(i+4)%10])}">${t?.art?`<img src="${esc(t.art)}" alt="">`:esc(name[0]||'♪')}</div><b>${esc(name)}</b><small>View artist & songs</small></div>`}).join('')||'<div class="empty">Artists will appear as music is discovered.</div>';
+ $('#artists').innerHTML=artistNames.map((name,i)=>{const t=items.find(x=>x.artist===name&&x.art)||items.find(x=>x.artist===name);return `<div class="artist-card" data-artist="${esc(name)}"><div class="artist-avatar" style="${grad(colours[i%10],colours[(i+4)%10])}">${t?.art?`<img src="${esc(t.art)}" alt="${esc(name+' artist collection artwork')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none'">`:esc(name[0]||'♪')}</div><b>${esc(name)}</b><small>Artist collection · album artwork</small></div>`}).join('')||'<div class="empty">Artists will appear as music is discovered.</div>';
 }
 function showSearchSuggestions(){
  $('#res').innerHTML='<h2 style="margin-top:8px">Popular searches</h2><div class="chips">'+['Arijit Singh','Taylor Swift','The Weeknd','K-pop','Bollywood Hits','Afrobeats','Anuv Jain','Chill music'].map(t=>`<span class="chip" data-suggest="${esc(t)}">${esc(t)}</span>`).join('')+'</div>';
